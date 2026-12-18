@@ -1,0 +1,37 @@
+HOW TO HELP PEOPLE FIND LOGIPATH ON GOOGLE
+==========================================
+
+STEP 1: Your address is already set (done)
+  index.html, sitemap.xml and robots.txt already use https://logipath-ux.github.io
+  If your address ever changes, use Find and Replace in those 3 files.
+
+STEP 2: Add your site to Google Search Console (free)
+  1. Go to search.google.com/search-console and sign in with a Google account.
+  2. Choose "Add property", then "URL prefix", and paste your website address.
+  3. For verification choose "HTML tag". Google shows a line starting with
+     <meta name="google-site-verification" ...>
+  4. Copy that line and paste it in index.html, under the comment that says
+     "Google Search Console: paste your verification meta tag".
+  5. Upload the changed file to GitHub again, go back to Google and press Verify.
+
+STEP 3: Send your sitemap
+  In Search Console open "Sitemaps", type sitemap.xml and press Submit.
+
+STEP 4: Ask Google to index the home page
+  In Search Console paste your address in the top search bar ("URL inspection")
+  and press "Request indexing".
+
+STEP 5 (optional): Bing
+  Go to bing.com/webmasters and import your site from Google Search Console.
+
+KEEP IMPROVING YOUR RANKING
+  - Add new vacancies and update the site every week.
+  - Share the link on LinkedIn, Facebook groups, WhatsApp and university pages.
+    Links from other websites help the most.
+  - Ask friends, companies and training institutes to link to your site.
+  - Search for "LogiPath" after a few weeks to see if it is listed.
+
+WHAT TO EXPECT
+  New websites usually take a few weeks to appear on Google. Ranking for very
+  common searches such as "logistics jobs Sri Lanka" is hard and takes months.
+  Searches for the name "LogiPath" should work much sooner.

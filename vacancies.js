@@ -45,7 +45,7 @@ window.LOGIPATH = {
       closing: "2026-12-18",
       apply: "",
       source: "",
-      poster: "posters/one-team-express-import-documentation.jpg"
+      poster: "one-team-express-import-documentation.jpg"
     },
 
     // Copy a block like the one above and paste it here.

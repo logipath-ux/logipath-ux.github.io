@@ -69,6 +69,12 @@ button.rm{background:none;border:1px solid var(--line);color:var(--muted);border
 .by{margin:0 0 4px;color:var(--brand);font-weight:600}
 .role{margin:0 0 8px;color:var(--muted);font-size:.9rem}
 .foot{text-align:center;color:var(--muted);font-size:.85rem;margin:24px 0 0}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.hrow h2{margin:0}
+.gbtn{background:var(--brand2);color:var(--brand);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font:inherit;font-size:.82rem;cursor:pointer;white-space:nowrap}
+.gbtn:hover{border-color:var(--brand)}
+.sw{position:relative}
+.sug{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:5;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);max-height:50vh;overflow:auto}
 .hero .bar{transform-box:fill-box;transform-origin:50% 100%;animation:hbar 2.6s ease-in-out infinite alternate}
 .hero .ln{stroke-dasharray:220;animation:hline 4.5s ease-in-out infinite}
 .hero .gauge{transform-box:fill-box;transform-origin:center;animation:hspin 8s linear infinite}
@@ -214,10 +220,9 @@ nav.side button[data-go]:focus-visible{outline:3px solid var(--text);outline-off
 <main>
 
 <div class="card" data-tab="jobs">
-<h2>1. What kind of role?</h2>
-<div class="chips" id="fields"></div>
-<label class="l" for="kw">Or type your own keywords</label>
-<input id="kw" placeholder="e.g. customs documentation executive">
+<div class="hrow"><h2>1. What kind of role?</h2><button type="button" class="gbtn" data-doc="guide" aria-label="Open the user guide">ⓘ User Guide</button></div>
+<label class="l" for="kw">Job title or keywords</label>
+<div class="sw" id="sw"><input id="kw" autocomplete="off" aria-controls="sug" aria-expanded="false" placeholder="e.g. customs documentation executive"><div class="sug" id="sug" hidden><div class="chips" id="fields"></div></div></div>
 
 <div class="row">
 <div>
@@ -230,6 +235,7 @@ nav.side button[data-go]:focus-visible{outline:3px solid var(--text);outline-off
 </div>
 </div>
 <div class="q" id="summary"></div>
+<button type="button" class="go" id="sgo">Search Jobs</button>
 </div>
 
 <div class="card" data-tab="jobs">
@@ -334,14 +340,6 @@ nav.side button[data-go]:focus-visible{outline:3px solid var(--text);outline-off
 <button class="go" id="add" type="button">Add vacancy</button>
 <p class="note" id="msg"></p>
 </div>
-<div class="row">
-<div><label class="l" for="vq">Search</label><input id="vq" placeholder="Job title or company"></div>
-<div><label class="l" for="vk">Category</label><select id="vk"></select></div>
-</div>
-<div class="row">
-<div><label class="l" for="vl">Where</label><select id="vl"><option>All</option><option>Sri Lanka</option><option>Overseas</option></select></div>
-<div><label class="l" for="vm">Work mode</label><select id="vm"><option>All</option><option>On-site</option><option>Hybrid</option><option>Remote</option></select></div>
-</div>
 <p class="note" id="vcount" style="margin-top:12px"></p>
 <div class="grid" id="vgrid"></div>
 <p class="note">Vacancies are shared from public employer advertisements. LogiPath never charges job seekers. Always verify the employer, and never pay money to get a job.</p>
@@ -380,7 +378,7 @@ nav.side button[data-go]:focus-visible{outline:3px solid var(--text);outline-off
 </main>
 </div>
 <div class="card" style="margin-top:20px;text-align:center">
-<h2>Share LogiPath with friends and classmates</h2>
+<h2>Share LogiPath with Your Network</h2>
 <div class="chips" style="justify-content:center" id="shr"></div>
 </div>
 <p class="foot">© 2026 LogiPath by Musnif Ilahi</p>
@@ -638,9 +636,9 @@ $("cvGo").onclick=async function(){
 var LG=window.LOGIPATH||{},LC=LG.contact||{};
 var D=(LG.vacancies||[]).map(function(v,i){return{id:v.id||String(i),t:v.title||"",c:v.company||"",l:v.location||"",r:v.region||"Sri Lanka",m:v.mode||"On-site",k:v.category||"Other",d:v.closing||"",a:v.apply||"",s:v.source||"",i:v.poster||""}});
 var C={e:(LC.email||"").trim(),w:String(LC.whatsapp||"").replace(/[^0-9]/g,""),l:(LC.linkedin||"").trim()};
-var VK=["All","Import / Export","Freight Forwarding","Warehouse & Inventory","Procurement","Shipping & Port","Supply Chain","Other"];
+var VK=["Import / Export","Freight Forwarding","Warehouse & Inventory","Procurement","Shipping & Port","Supply Chain","Other"];
 var cap={art:null,as:null,own:false},armed=null;
-VK.forEach(function(k){$("vk").appendChild(new Option(k));if(k!=="All")$("fk").appendChild(new Option(k))});
+VK.forEach(function(k){$("fk").appendChild(new Option(k))});
 function vOpen(src){$("vlbi").src=src;$("vlb").style.display="flex"}
 $("vlb").onclick=function(){$("vlb").style.display="none"};
 function vSay(t){$("msg").textContent=t}
@@ -656,16 +654,12 @@ function vRemove(id,btn){
   cap.art.publish(buildDoc()).catch(function(e){D=old;vRender();vSay("Could not remove: "+((e&&e.message)||"unknown error"))});
 }
 function vRender(){
-  var q=$("vq").value.trim().toLowerCase(),k=$("vk").value,lo=$("vl").value,md=$("vm").value,g=$("vgrid");
+  var g=$("vgrid");
   var today=new Date();today.setHours(0,0,0,0);
   g.textContent="";var n=0;
   D.forEach(function(v){
     var dd=v.d?new Date(v.d+"T23:59:59"):null;
     if(dd&&dd<today&&!cap.own)return;
-    if(k!=="All"&&v.k!==k)return;
-    if(lo!=="All"&&v.r!==lo)return;
-    if(md!=="All"&&v.m!==md)return;
-    if(q&&(v.t+" "+v.c+" "+v.l).toLowerCase().indexOf(q)<0)return;
     n++;
     var card=mk("div","co");
     if(v.i){var im=mk("img");im.src=v.i;im.alt="Vacancy poster: "+v.t;im.style.cssText="width:100%;border-radius:8px;cursor:zoom-in;margin-bottom:8px";im.onclick=function(){vOpen(v.i)};card.appendChild(im)}
@@ -686,7 +680,7 @@ function vRender(){
     if(cap.own&&cap.art){var rb=mk("button","rm","Remove");rb.type="button";rb.style.display="block";rb.onclick=function(){vRemove(v.id,rb)};card.appendChild(rb)}
     g.appendChild(card);
   });
-  $("vcount").textContent=n?n+(n===1?" vacancy":" vacancies")+" open now":"No vacancies to show right now. New vacancy posters are added regularly, so please check back soon.";
+  $("vcount").textContent=n?"":"No vacancies available at the moment. Please check back later.";
 }
 function vShrink(file){return new Promise(function(res,rej){
   var fr=new FileReader();
@@ -721,7 +715,6 @@ $("add").onclick=async function(){
     vSay("Could not save: "+((e&&e.message)||"unknown error"));
   }finally{btn.disabled=false}
 };
-["vq","vk","vl","vm"].forEach(function(id){$(id).addEventListener("input",vRender);$(id).addEventListener("change",vRender)});
 vRender();
 (async function(){
   try{
@@ -757,7 +750,24 @@ $("csave").onclick=async function(){
 };
 cRenderC();
 
+var sugEl=$("sug"),swEl=$("sw");
+function sugShow(){sugEl.hidden=false;$("kw").setAttribute("aria-expanded","true")}
+function sugHide(){sugEl.hidden=true;$("kw").setAttribute("aria-expanded","false")}
+$("kw").addEventListener("focus",sugShow);
+$("kw").addEventListener("click",sugShow);
+$("kw").addEventListener("keydown",function(e){if(e.key==="Escape")sugHide()});
+document.addEventListener("pointerdown",function(e){if(!swEl.contains(e.target))sugHide()});
+document.addEventListener("focusin",function(e){if(!swEl.contains(e.target))sugHide()});
+sugEl.addEventListener("click",function(e){var c=e.target;while(c&&c!==sugEl){if(c.classList&&c.classList.contains("chip")){sugHide();return}c=c.parentNode}});
+$("sgo").onclick=function(){sugHide();var r=$("results");if(r)r.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})};
+
 var DOCS={
+guide:["User Guide",
+["Find jobs in four steps","The keyword suggestions appear when you tap the keywords box."],
+["1. Enter Keywords","Type a job title or keyword, such as Logistics Assistant or Supply Chain Executive. You can also tap one of the suggestions."],
+["2. Select Location","Choose where you want to work from the Where list, such as Sri Lanka or another country."],
+["3. Apply Filters","Pick Remote or Hybrid under Work mode if you only want those roles."],
+["4. Search Jobs","Tap Search Jobs, then open a job site under Your searches to see the matching vacancies."]],
 privacy:["Privacy Policy",
 ["Last updated: December 2026","LogiPath is a logistics and supply chain career and information website run by Musnif Ilahi in Sri Lanka. This page explains how information is handled when you use the site."],
 ["What we collect","LogiPath does not ask you to create an account and does not ask visitors for personal details. If you contact us by email, WhatsApp or LinkedIn, we receive whatever information you choose to send."],

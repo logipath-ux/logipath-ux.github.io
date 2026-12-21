@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>try{var __t=localStorage.getItem("logipath-theme");if(__t)document.documentElement.setAttribute("data-theme",__t)}catch(e){}</script>
 <title>LogiPath | Logistics Jobs in Sri Lanka and Worldwide</title>
 <meta name="description" content="Find logistics and supply chain jobs, vacancies, free courses, events and industry news in Sri Lanka and worldwide on LogiPath.">
 <meta name="robots" content="index, follow">
@@ -193,6 +194,16 @@ nav.side button[data-go]:focus-visible{outline:3px solid var(--text);outline-off
 .hero-top{margin-bottom:6px}
 .eyebrow{margin:0 0 36px;line-height:1.5}
 @media(max-width:700px){.hero-top{margin-bottom:4px}.eyebrow{margin-bottom:26px;font-size:.72rem;letter-spacing:.14em}}
+.themebar{display:flex;justify-content:center;margin-top:22px}
+.tsw{display:inline-flex;align-items:center;gap:10px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:7px 14px 7px 8px;font:inherit;font-size:.85rem;cursor:pointer}
+.tsw .trk{position:relative;width:38px;height:22px;border-radius:999px;background:var(--line);transition:background .2s}
+.tsw .trk::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.tsw[aria-checked="true"] .trk{background:var(--brand)}
+.tsw[aria-checked="true"] .trk::after{transform:translateX(16px)}
+.tsw:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.sv{display:inline-block;background:none;border:1px solid var(--line);color:var(--brand);border-radius:8px;padding:4px 10px;font:inherit;font-size:.82rem;cursor:pointer;margin:8px 10px 0 0}
+.sv.on{background:var(--brand2);border-color:var(--brand)}
+@media(prefers-reduced-motion:reduce){.tsw .trk,.tsw .trk::after{transition:none}}
 </style>
 </head>
 <body>
@@ -204,7 +215,7 @@ nav.side button[data-go]:focus-visible{outline:3px solid var(--text);outline-off
 <div class="hero-top">
 <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path class="lp-s" d="M14 10V50H34V10H44A10 10 0 0 1 44 30H34" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle class="lp-f" cx="14" cy="10" r="7"/><circle class="lp-d" cx="14" cy="10" r="2.6"/><circle cx="34" cy="50" r="7" fill="#16B8A6"/><circle cx="34" cy="30" r="5.5" fill="#16B8A6"/></svg><span class="wm" aria-label="LogiPath">Logi<span>Path</span></span></div>
 </div>
-<p class="eyebrow">YOUR GATEWAY TO THE GLOBAL SUPPLY CHAIN</p>
+<p class="eyebrow">YOUR GATEWAY TO THE SUPPLY CHAIN</p>
 <h1 id="hero-title">Welcome to LogiPath!</h1>
 <p class="headline"><span>Explore.</span> <span>Learn.</span> <span>Grow.</span> <span>Succeed.</span></p>
 <p class="desc">Discover exciting career opportunities, explore professional learning resources, and stay updated with the latest developments in the supply chain industry. Everything you need to build your future in supply chain, all in one place.</p>
@@ -318,6 +329,7 @@ nav.side button[data-go]:focus-visible{outline:3px solid var(--text);outline-off
 <div class="card" data-tab="vacancies">
 <h2>Logistics vacancies</h2>
 <p class="note">Current vacancy posters from logistics and supply chain employers in Sri Lanka and abroad. Tap a poster to enlarge it. Expired vacancies are hidden automatically.</p>
+<div class="chips" id="vview" style="margin:6px 0 4px"><button type="button" class="chip" id="vall" aria-pressed="true">All vacancies</button><button type="button" class="chip" id="vsaved" aria-pressed="false">★ Saved (0)</button></div>
 <div id="adm" hidden style="margin:14px 0;padding:14px;border:1px dashed var(--line);border-radius:12px">
 <h2>Add a vacancy (owner only)</h2>
 <label class="l" for="fimg">Poster image</label>
@@ -384,6 +396,7 @@ nav.side button[data-go]:focus-visible{outline:3px solid var(--text);outline-off
 <h2>Share LogiPath with Your Network</h2>
 <div class="chips" style="justify-content:center" id="shr"></div>
 </div>
+<div class="themebar"><button type="button" id="thm" class="tsw" role="switch" aria-checked="false"><span class="trk"></span><span id="thml">Dark theme: Off</span></button></div>
 <p class="foot">© 2026 LogiPath by Musnif Ilahi</p>
 <p class="foot legal">All rights reserved <span aria-hidden="true">|</span> <button type="button" data-doc="privacy">Privacy Policy</button> <span aria-hidden="true">|</span> <button type="button" data-doc="terms">Terms and Conditions</button></p>
 </div>
@@ -659,13 +672,22 @@ function vRemove(id,btn){
   var old=D.slice();D=D.filter(function(v){return v.id!==id});vRender();
   cap.art.publish(buildDoc()).catch(function(e){D=old;vRender();vSay("Could not remove: "+((e&&e.message)||"unknown error"))});
 }
+var vView="all",sMem=null;
+function vKey(v){return (v.t+"|"+v.c+"|"+v.d).toLowerCase()}
+function sLoad(){try{var r=localStorage.getItem("logipath-saved");return r?(JSON.parse(r)||[]):[]}catch(e){return sMem||[]}}
+function sSave(a){sMem=a;try{localStorage.setItem("logipath-saved",JSON.stringify(a))}catch(e){}}
+function isSaved(v){var k=vKey(v);return sLoad().some(function(x){return x.k===k})}
+function toggleSaved(v){var a=sLoad(),k=vKey(v),ix=-1;a.forEach(function(x,n){if(x.k===k)ix=n});if(ix>=0)a.splice(ix,1);else a.unshift({k:k,v:{t:v.t,c:v.c,l:v.l,r:v.r,m:v.m,k:v.k,d:v.d,a:v.a,s:v.s,i:v.i}});sSave(a);vRender()}
+function savedList(){return sLoad().map(function(x){var live=null;D.forEach(function(d){if(vKey(d)===x.k)live=d});return live||x.v})}
+$("vall").onclick=function(){vView="all";vRender()};
+$("vsaved").onclick=function(){vView="saved";vRender()};
 function vRender(){
   var g=$("vgrid");
   var today=new Date();today.setHours(0,0,0,0);
   g.textContent="";var n=0;
-  D.forEach(function(v){
+  (vView==="saved"?savedList():D).forEach(function(v){
     var dd=v.d?new Date(v.d+"T23:59:59"):null;
-    if(dd&&dd<today&&!cap.own)return;
+    if(dd&&dd<today&&!cap.own&&vView!=="saved")return;
     n++;
     var card=mk("div","co");
     if(v.i){var im=mk("img");im.src=v.i;im.alt="Vacancy poster: "+v.t;im.style.cssText="width:100%;border-radius:8px;cursor:zoom-in;margin-bottom:8px";im.onclick=function(){vOpen(v.i)};card.appendChild(im)}
@@ -674,19 +696,21 @@ function vRender(){
     var tg=mk("div");tg.style.margin="8px 0";
     [v.l,v.m,v.k].filter(Boolean).forEach(function(x){var s=mk("span","tag",x);s.style.margin="0 6px 4px 0";tg.appendChild(s)});
     card.appendChild(tg);
-    if(dd)card.appendChild(mk("div","note","Closing date: "+dd.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})+(dd<today?" (expired, only you can see this)":"")));
+    if(dd)card.appendChild(mk("div","note","Closing date: "+dd.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})+(dd<today?(vView==="saved"?" (closed)":" (expired, only you can see this)"):"")));
     if(v.a){
       if(/^https:\/\//.test(v.a)){var al=mk("a","","Apply here");al.href=v.a;al.target="_blank";al.rel="noopener noreferrer";al.style.marginRight="14px";card.appendChild(al)}
       else card.appendChild(mk("div","note","How to apply: "+v.a));
     }
     if(v.s)card.appendChild(mk("div","note","Source: "+v.s));
+    var sv=isSaved(v),sb=mk("button","sv"+(sv?" on":""),sv?"★ Saved":"☆ Save");sb.type="button";sb.setAttribute("aria-pressed",sv?"true":"false");sb.onclick=function(){toggleSaved(v)};card.appendChild(sb);
     var sh=mk("a","","Share on WhatsApp");
     sh.href="https://wa.me/?text="+enc("Vacancy: "+v.t+" at "+v.c+" ("+v.l+"). More logistics jobs on LogiPath: "+SITE);
     sh.target="_blank";sh.rel="noopener noreferrer";card.appendChild(sh);
     if(cap.own&&cap.art){var rb=mk("button","rm","Remove");rb.type="button";rb.style.display="block";rb.onclick=function(){vRemove(v.id,rb)};card.appendChild(rb)}
     g.appendChild(card);
   });
-  $("vcount").textContent=n?"":(vLoaded?"No vacancies available at the moment. Please check back later.":"Loading vacancies...");
+  $("vcount").textContent=n?"":(vView==="saved"?"You have not saved any vacancies yet. Tap ☆ Save on a vacancy to keep it here.":(typeof vLoaded!=="undefined"&&!vLoaded?"Loading vacancies...":"No vacancies available at the moment. Please check back later."));
+  $("vall").setAttribute("aria-pressed",vView==="all"?"true":"false");$("vsaved").setAttribute("aria-pressed",vView==="saved"?"true":"false");$("vsaved").textContent="★ Saved ("+sLoad().length+")";
 }
 function vShrink(file){return new Promise(function(res,rej){
   var fr=new FileReader();
@@ -772,6 +796,11 @@ document.addEventListener("focusin",function(e){if(!swEl.contains(e.target))sugH
 sugEl.addEventListener("click",function(e){var c=e.target;while(c&&c!==sugEl){if(c.classList&&c.classList.contains("chip")){sugHide();return}c=c.parentNode}});
 $("sgo").onclick=function(){sugHide();var r=$("results");if(r)r.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})};
 
+var thmEl=$("thm");
+function curTheme(){var a=document.documentElement.getAttribute("data-theme");if(a)return a;return matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}
+function paintTheme(){var d=curTheme()==="dark";thmEl.setAttribute("aria-checked",d?"true":"false");$("thml").textContent="Dark theme: "+(d?"On":"Off")}
+thmEl.onclick=function(){var n=curTheme()==="dark"?"light":"dark";document.documentElement.setAttribute("data-theme",n);try{localStorage.setItem("logipath-theme",n)}catch(e){}paintTheme()};
+paintTheme();
 var DOCS={
 guide:["User Guide",
 ["Find jobs in four steps","The keyword suggestions appear when you tap the keywords box."],

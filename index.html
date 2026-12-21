@@ -386,7 +386,6 @@ nav.side button[data-go]:focus-visible{outline:3px solid var(--text);outline-off
 </div>
 
 <div id="doc" hidden role="dialog" aria-modal="true" aria-labelledby="doct"><div class="dcard"><button type="button" class="dcl" id="docx" aria-label="Close">&times;</button><h2 id="doct"></h2><div id="docb"></div></div></div>
-<script src="vacancies.js"></script>
 <script>
 var SITE=location.href.split("#")[0];
 var FIELDS=[
@@ -633,9 +632,13 @@ $("cvGo").onclick=async function(){
   }finally{btn.disabled=false}
 };
 
-var LG=window.LOGIPATH||{},LC=LG.contact||{};
-var D=(LG.vacancies||[]).map(function(v,i){return{id:v.id||String(i),t:v.title||"",c:v.company||"",l:v.location||"",r:v.region||"Sri Lanka",m:v.mode||"On-site",k:v.category||"Other",d:v.closing||"",a:v.apply||"",s:v.source||"",i:v.poster||""}});
-var C={e:(LC.email||"").trim(),w:String(LC.whatsapp||"").replace(/[^0-9]/g,""),l:(LC.linkedin||"").trim()};
+var D=[],C={},vLoaded=false;
+function applyData(vac,con){
+  vac=Array.isArray(vac)?vac:[];con=con||{};
+  D=vac.map(function(v,i){return{id:v.id||String(i),t:v.title||"",c:v.company||"",l:v.location||"",r:v.region||"Sri Lanka",m:v.mode||"On-site",k:v.category||"Other",d:v.closing||"",a:v.apply||"",s:v.source||"",i:v.poster||"",p:v.posted||"",n:i}}).sort(function(x,y){return x.p<y.p?1:x.p>y.p?-1:y.n-x.n});
+  C={e:String(con.email||"").trim(),w:String(con.whatsapp||"").replace(/[^0-9]/g,""),l:String(con.linkedin||"").trim()};
+  vLoaded=true;
+}
 var VK=["Import / Export","Freight Forwarding","Warehouse & Inventory","Procurement","Shipping & Port","Supply Chain","Other"];
 var cap={art:null,as:null,own:false},armed=null;
 VK.forEach(function(k){$("fk").appendChild(new Option(k))});
@@ -680,7 +683,7 @@ function vRender(){
     if(cap.own&&cap.art){var rb=mk("button","rm","Remove");rb.type="button";rb.style.display="block";rb.onclick=function(){vRemove(v.id,rb)};card.appendChild(rb)}
     g.appendChild(card);
   });
-  $("vcount").textContent=n?"":"No vacancies available at the moment. Please check back later.";
+  $("vcount").textContent=n?"":(vLoaded?"No vacancies available at the moment. Please check back later.":"Loading vacancies...");
 }
 function vShrink(file){return new Promise(function(res,rej){
   var fr=new FileReader();
@@ -749,6 +752,11 @@ $("csave").onclick=async function(){
   finally{$("csave").disabled=false}
 };
 cRenderC();
+function loadData(){
+  var j=function(u,d){return fetch(u+"?v="+Date.now()).then(function(r){return r.ok?r.json():d}).catch(function(){return d})};
+  Promise.all([j("data/vacancies.json",[]),j("data/contact.json",{})]).then(function(a){applyData(a[0],a[1]);vRender();cRenderC()});
+}
+loadData();
 
 var sugEl=$("sug"),swEl=$("sw");
 function sugShow(){sugEl.hidden=false;$("kw").setAttribute("aria-expanded","true")}

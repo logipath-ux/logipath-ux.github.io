@@ -1,0 +1,78 @@
+media:
+  input: posters
+  output: /posters
+  extensions: [jpg, jpeg, png, webp]
+  rename: safe
+  maxsize: 3MB
+
+content:
+  - name: vacancies
+    label: Vacancies
+    type: file
+    path: data/vacancies.json
+    list: true
+    fields:
+      - name: title
+        label: Job title
+        type: string
+        required: true
+      - name: company
+        label: Company
+        type: string
+        required: true
+      - name: location
+        label: Location
+        type: string
+        description: For example Colombo, or Dubai UAE
+      - name: region
+        label: Where
+        type: select
+        options:
+          values: ["Sri Lanka", "Overseas"]
+      - name: mode
+        label: Work mode
+        type: select
+        options:
+          values: ["On-site", "Hybrid", "Remote"]
+      - name: category
+        label: Category
+        type: select
+        options:
+          values: ["Import / Export", "Freight Forwarding", "Warehouse & Inventory", "Procurement", "Shipping & Port", "Supply Chain", "Other"]
+      - name: closing
+        label: Closing date
+        type: date
+        default: ""
+        description: The vacancy hides itself after this date.
+      - name: apply
+        label: How to apply
+        type: string
+        description: An email, a phone number, or a link starting with https://
+      - name: source
+        label: Source (credit)
+        type: string
+        description: Who published the poster, or leave empty.
+      - name: posted
+        label: Date posted
+        type: date
+        description: Leave as today. Newest vacancies show first.
+      - name: poster
+        label: Poster image
+        type: image
+
+  - name: contact
+    label: Contact details
+    type: file
+    path: data/contact.json
+    fields:
+      - name: email
+        label: Email
+        type: string
+      - name: whatsapp
+        label: WhatsApp number
+        type: string
+        description: With country code, for example +94771234567
+      - name: linkedin
+        label: LinkedIn link
+        type: string
+        description: A link starting with https://

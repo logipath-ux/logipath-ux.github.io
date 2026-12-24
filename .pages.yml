@@ -56,9 +56,23 @@ content:
         label: Date posted
         type: date
         description: Leave as today. Newest vacancies show first.
+      - name: type
+        label: Job type
+        type: select
+        options:
+          values: ["Full-time", "Part-time", "Contract", "Internship"]
+      - name: description
+        label: Job description (optional)
+        type: text
+        description: Optional. Leave empty if the image shows everything.
+      - name: link
+        label: Original post link
+        type: string
+        description: Optional. For example the LinkedIn post link, starting with https://
       - name: poster
-        label: Poster image
+        label: Vacancy image (poster or screenshot)
         type: image
+        description: Upload a poster, or a cropped LinkedIn screenshot of the vacancy.
 
   - name: contact
     label: Contact details

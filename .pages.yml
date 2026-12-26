@@ -69,6 +69,10 @@ content:
         label: Original post link
         type: string
         description: Optional. For example the LinkedIn post link, starting with https://
+      - name: logo
+        label: Company logo (optional)
+        type: image
+        description: Optional. A small square logo shows on the card instead of the category icon.
       - name: poster
         label: Vacancy image (poster or screenshot)
         type: image

@@ -217,6 +217,7 @@ nav.side button[data-go]:focus-visible{outline:3px solid var(--text);outline-off
 .vback{display:inline-block;color:var(--brand);font-weight:600;text-decoration:none;margin-bottom:12px}
 .vdet h2{font-size:1.25rem;margin:0 0 4px}
 .vdet h3{font-size:.95rem;margin:16px 0 4px}
+.vlnk{color:var(--brand);text-decoration:underline;word-break:break-word}
 </style>
 </head>
 <body>
@@ -340,7 +341,7 @@ nav.side button[data-go]:focus-visible{outline:3px solid var(--text);outline-off
 </div>
 
 <div class="card" data-tab="vacancies">
-<h2>Logistics vacancies</h2>
+<h2>Vacancies</h2>
 <p class="note" id="vintro">Latest vacancies from logistics and supply chain employers in Sri Lanka and abroad. Tap View Details to see the full vacancy.</p>
 <div class="chips" id="vview" style="margin:6px 0 4px"><button type="button" class="chip" id="vall" aria-pressed="true">All vacancies</button><button type="button" class="chip" id="vsaved" aria-pressed="false">★ Saved (0)</button></div>
 <div id="adm" hidden style="margin:14px 0;padding:14px;border:1px dashed var(--line);border-radius:12px">
@@ -738,11 +739,25 @@ function vList(g,today){
   });
   return n;
 }
+function vLinkify(text){
+  var p=mk("p",""),re=/(https?:\/\/[^\s,;]+)|([A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,})|(\+?\d[\d\s\-]{7,}\d)/g,last=0,m;
+  while((m=re.exec(text))){
+    var s=m[0],a=document.createElement("a");
+    if(m[3]&&(s.replace(/\D/g,"").length<9||s.replace(/\D/g,"").length>15))continue;
+    if(m.index>last)p.appendChild(document.createTextNode(text.slice(last,m.index)));
+    if(m[1]){s=s.replace(/[.)]+$/,"");a.href=s;a.target="_blank";a.rel="noopener noreferrer"}
+    else if(m[2]){a.href="mailto:"+s}
+    else{a.href="tel:"+s.replace(/[^\d+]/g,"")}
+    a.className="vlnk";a.textContent=s;p.appendChild(a);last=m.index+s.length;re.lastIndex=last;
+  }
+  if(last<text.length)p.appendChild(document.createTextNode(text.slice(last)));
+  return p;
+}
 function vDetail(g,key,today){
   var v=null;D.forEach(function(x){if(vSlug(x)===key)v=x});
   if(!v)savedList().forEach(function(x){if(vSlug(x)===key)v=x});
-  var back=mk("a","vback","\u2190 Back to vacancies");back.href="#vacancies";g.appendChild(back);
-  if(!v){g.appendChild(mk("p","note",(typeof vLoaded!=="undefined"&&!vLoaded)?"Loading vacancy...":"This vacancy is no longer available."));return}
+  var back=mk("a","vback","\u2190 Back to vacancies");back.href="#vacancies";
+  if(!v){g.appendChild(back);g.appendChild(mk("p","note",(typeof vLoaded!=="undefined"&&!vLoaded)?"Loading vacancy...":"This vacancy is no longer available."));return}
   var dd=v.d?new Date(v.d+"T23:59:59"):null,box=mk("div","vc vdet"),top=mk("div","vtop");
   top.appendChild(vTile(v));
   var tx=mk("div");tx.appendChild(mk("h2","",v.t));tx.appendChild(mk("div","note",v.c));top.appendChild(tx);box.appendChild(top);
@@ -756,14 +771,14 @@ function vDetail(g,key,today){
   if(v.a){
     box.appendChild(mk("h3","","How to apply"));
     if(/^https:\/\//.test(v.a)){var al=mk("a","vbtn","Apply here");al.href=v.a;al.target="_blank";al.rel="noopener noreferrer";r.appendChild(al)}
-    else box.appendChild(mk("p","",v.a));
+    else{box.appendChild(vLinkify(v.a));var em=v.a.match(/[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/);if(em){var eb=mk("a","vbtn","Apply by email");eb.href="mailto:"+em[0]+"?subject="+enc("Application for "+v.t);r.appendChild(eb)}}
   }
   if(v.s)box.appendChild(mk("div","note","Source: "+v.s));
   r.appendChild(vSaveBtn(v));
   if(v.u&&/^https:\/\//.test(v.u)){var o=mk("a","vbtn o","View original post");o.href=v.u;o.target="_blank";o.rel="noopener noreferrer";r.appendChild(o)}
   var base=(typeof SITE!=="undefined"?SITE:"https://claude.ai/artifact/LNcPvc3e2UCmHwpodyYDzH");
   var w=mk("a","vbtn o","Share on WhatsApp");w.href="https://wa.me/?text="+enc("Vacancy: "+v.t+" at "+v.c+" ("+v.l+"). Details: "+base+"#"+vSlug(v));w.target="_blank";w.rel="noopener noreferrer";r.appendChild(w);
-  box.appendChild(r);g.appendChild(box);
+  box.appendChild(r);back.style.cssText="display:block;margin:18px 0 0";box.appendChild(back);g.appendChild(box);
 }
 function vRender(){
   var g=$("vgrid"),today=new Date();today.setHours(0,0,0,0);

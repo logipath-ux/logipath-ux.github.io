@@ -2,7 +2,7 @@
    TO TURN IT ON: create a free GoatCounter site, then put your site code between the quotes below.
    Example: if your dashboard address is https://logipath.goatcounter.com, the code is logipath.
    Leave it empty ("") to keep analytics switched off. */
-var GOATCOUNTER_CODE = "";
+var GOATCOUNTER_CODE = "logipath";
 
 (function(){
 "use strict";
